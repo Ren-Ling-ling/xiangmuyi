@@ -1,8 +1,8 @@
 #include"library.h"
 #include"utility.h"
-#include "book.h"
 #include "magazine.h"
 #include "eresource.h"
+#include "book.h"
 #include "student.h"
 #include"teacher.h"
 #include"admin.h"
@@ -151,27 +151,32 @@ void library::showBytype(int type){
      if(match)r->show();
     }
 }
-void library::saveUsers(const string&filename){
+void library::saveUsers(const string& filename){
     ofstream out(filename);
-    if(!out){cout << "文件打开失败！" << endl; return;}
-    for(int i=0;i<(int)users.size();i++){
-    user*u=users[i];
-    out<<u->Getrolename()<<","<<u->Getname()<<","<<u->GetuserId()<<","<<u->Getdepartment()<<","<<u->Getmaxbook();
-vector<borrowRecord>recs=users[i]->Getrecord();
-    out<<','<<recs.size();
-for(int j=0;j<(int)recs.size();j++){
-    out<<","<<recs[j].name<<","<<recs[j].borrowtime<<","<<recs[j].borrowDays;
-vector<borrowRecord>recs=u->Getrecord();
-out<<","<<recs.size();
-for(int j=0;i<(int)recs.size();j++)
-out<<","<<recs[j].name<<","<<recs[j].borrowtime<<","<<recs[j].borrowDays;
-out<<endl;
-}
-    }
-out.close();
-cout << "用户已保存到文件：" << filename << endl;
-}
+    if(!out){ cout << "文件打开失败！" << endl; return; }
 
+    for(int i = 0; i < (int)users.size(); i++){
+        user* u = users[i];
+        //角色,姓名,编号,院系,最大借阅量
+        out << u->Getrolename() << "," << u->Getname() << ","
+            << u->GetuserId() << "," << u->Getdepartment() << ","
+            << u->Getmaxbook();
+
+        vector<borrowRecord> recs = u->Getrecord();
+        out << "," << recs.size();               // 借阅记录条数
+
+        for(int j = 0; j < (int)recs.size(); j++){
+            out << "," << recs[j].name
+                << "," << recs[j].borrowtime
+                << "," << recs[j].borrowDays;
+        }
+
+        out << endl;   //每个用户写完换行
+    }
+
+    out.close();
+    cout << "用户已保存到文件：" << filename << endl;
+}
 
 void library::loadUsers(const string&filename){
     ifstream in(filename);

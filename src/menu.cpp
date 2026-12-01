@@ -174,7 +174,7 @@ void menu::run(){
     int choice=readInt();
     if(choice==0){
         lib.saveUsers("users.txt");
-        lib.savetoFile("resource.txt");
+        lib.savetoFile("resources.txt");
         cout << "已自动保存，再见！" << endl;
         return;
     }
@@ -182,5 +182,5 @@ void menu::run(){
    }
          // logout=true → 跳出菜单 → 外层 while 再次 dologin()
    
-    }
+}
 }
