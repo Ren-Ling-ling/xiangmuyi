@@ -4,7 +4,7 @@
 #include "eresource.h"
 #include<iostream>
 using namespace std;
-book::book():resource(){
+book::book():resource(){     // 默认构造：先调基类默认构造
     isbn="";
     page=0;
 }
@@ -38,7 +38,7 @@ this->isbn=isbn;
 this->page=page;
 available=true;    // 新书默认在馆
 }
-void book::show(){
+void book::show(){    // 打印图书信息（多态）
     cout << "书名:" << name << " 出版社:" << publisher << " ISBN:" << isbn << " 价格:" << price << " 页数:" << page << " 状态:" << (available ? "在馆" : "不在馆");
      if (!borrower.empty()) cout << " 借阅人:" << borrower;
      cout<< endl;
@@ -51,4 +51,4 @@ double book::calfine(int daysBorrowed){
 }
 void book::writetoFile(ofstream&out){
      out << "图书," << name << "," << publisher << "," << price << ","<< isbn << "," << page << "," << (available ? 1 : 0) << "," << borrower << endl;
-}
+}      // 首字段“图书”=类型标识，读取时据此 new book

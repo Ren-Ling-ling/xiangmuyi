@@ -10,7 +10,7 @@ magazine::magazine(string name,string publisher,double price,int issue,string pe
     this->issue=issue;
     this->period=period;
 }
-void magazine::show(){
+void magazine::show(){      // 打印杂志信息（多态）
 cout << "杂志名称:" << name << " 出版社:" << publisher << " 价格:" << price << " 状态:" << (available ? "在馆" : "不在馆")<< " 期号:" << issue << " 出版周期:" << period ;
 if (!borrower.empty()) cout << " 借阅人:" << borrower;
 cout<< endl;

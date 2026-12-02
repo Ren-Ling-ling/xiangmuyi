@@ -9,16 +9,16 @@
 #include<cstdlib>
 #include<iostream>
 using namespace std;
-static int readInt(){
+static int readInt(){ // 读整数，非法输入会清状态并重试
     int x;
     while(!(cin>>x)){
-        cin.clear();
-        cin.ignore(10000,'\n');
+        cin.clear();   // 清除错误状态
+        cin.ignore(10000,'\n');// 丢弃这一行剩余内容
         cout<<"输入失效，请输入数字：";
     }
     return x;
 }
-static string readLine(){
+static string readLine(){  // 读整行（>>ws 跳过前面残留的空白/换行）
     string s;
     getline(cin>>ws,s);
     return s;
@@ -34,12 +34,12 @@ static double readDouble(){
 return x;
 
 }
-menu::menu(library& l):lib(l),current(nullptr){}
-bool menu::isadmin()
+menu::menu(library& l):lib(l),current(nullptr){} // 绑定库，当前用户空
+bool menu::isadmin()// 多态判断角色
 {
     return current->Getrolename()=="管理员";
 }
-void menu::doregister(){
+void menu::doregister(){   // 注册：选类型→new 对应角色→加入库→保存
     cout << "注册类型（1学生 2老师 3管理员）：";
             int rt = readInt();
             string rname, rid, dept;
@@ -52,17 +52,17 @@ void menu::doregister(){
             lib.saveUsers("users.txt");
             cout << "注册成功！请用/学号/工号/编号登录。" << endl;
 }
-void menu::dologin(){
+void menu::dologin(){  // 登录循环，直到成功
       current = nullptr;
     while (current == nullptr) {
         string id;
         cout << "请输入学号/工号登录（R 注册新账号，0 退出）：";
         cin >> id;
-        if(id=="0"){
+        if(id=="0"){// 0 退出程序
             cout<<"已退出"<<endl;
             exit(0);
         }
-        if(id=="R"||id=="r"){
+        if(id=="R"||id=="r"){// R 去注册
             doregister();
             continue;
         }
@@ -95,8 +95,8 @@ bool menu::handle(int choice){
         cout << "选类型（1图书 2杂志 3电子资源）："; int t = readInt();
         lib.showBytype(t);
     } else if (choice == 5) {
-        cout << "输入要借的资源名："; string name = readLine();
-        lib.borrow(name, *current);
+        cout << "输入要借的资源名："; string name = readLine(); 
+        lib.borrow(name, *current);  // *current 解引用传引用
     } else if (choice == 6) {
         cout << "输入要还的资源名："; string name = readLine();
         lib.returnRes(name, *current);
@@ -111,7 +111,7 @@ bool menu::handle(int choice){
     } else if (choice == 10) {
         lib.loadFromFile("resources.txt");
         lib.loadUsers("users.txt");
-    } else if (choice == 11) {
+    } else if (choice == 11) { // 切换用户
         cout << "重新登录，输入编号："; string id = readLine();
         user* u = lib.login(id);
         if (u != nullptr) { current = u; cout << "已切换为：" << current->Getname() << endl; }
@@ -139,7 +139,7 @@ bool menu::handle(int choice){
         cout << "添加资源成功！" << endl;
     } else if (choice == 13) {
         doregister();
-    } else if (choice == 14) {
+    } else if (choice == 14) {// 注销：管理员可注销他人；有未还书/最后一个管理员时拒绝；注销自己则返回 true 触发重新登录
         user* target = current;
         if (isadmin()) {
             cout << "输入要注销的编号（直接回车=注销自己）："; string tid = readLine();
@@ -159,7 +159,12 @@ bool menu::handle(int choice){
             if (self) { cout << "账号已注销，请重新登录。" << endl; return true; }
             cout << "已注销该账号" << endl;
         }
-    } else {
+    } 
+    else if(choice == 99){
+     current->simulateborrowdays("三国演义",40);      //把这本书改成40天前借的
+    cout <<"已把《三国演义》的借阅时间改为40 天前"<< endl;
+    }
+else {
         cout << "无效选择，请重新输入" << endl;
     }
     return false;
@@ -172,13 +177,13 @@ void menu::run(){
    {
     showmenu();
     int choice=readInt();
-    if(choice==0){
+    if(choice==0){    // 0 退出：保存后结束
         lib.saveUsers("users.txt");
         lib.savetoFile("resources.txt");
         cout << "已自动保存，再见！" << endl;
         return;
     }
-    logout=handle(choice);
+    logout=handle(choice); // handle 返回 true 表示要登出
    }
          // logout=true → 跳出菜单 → 外层 while 再次 dologin()
    

@@ -16,10 +16,10 @@ void eresource::show(){
    cout<< endl;
 
 }
-bool eresource::borrow(){
+bool eresource::borrow(){       // 覆盖：电子资源不限借
     return true;
 }
-void eresource::returnItem(){
+void eresource::returnItem(){   // 覆盖：空实现（无需归还）
     
 }
 void eresource::writetoFile(ofstream&out){

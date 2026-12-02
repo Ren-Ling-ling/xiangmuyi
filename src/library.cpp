@@ -10,7 +10,7 @@
 #include<iostream>
 using namespace std;
 library::library(){}
-library::~library(){
+library::~library(){   // 析构：释放所有 new 出来的对象
     for(int i=0;i<(int)resources.size();i++){
       delete resources[i];
     }
@@ -27,12 +27,12 @@ void library::adduser(user*u){
     users.push_back(u);
 }
 void library::showusers(){
-    printAll(users);
+    printAll(users);  
 }
-void library::showall(){
+void library::showall(){    // 模板 <resource*>，多态 show
     printAll(resources);
 }
-resource*library::find(const string& name){
+resource*library::find(const string& name){    // 线性查找
     for(int i=0;i<(int)resources.size();i++){
     if(resources[i]->Getname()==name)
 {
@@ -47,8 +47,9 @@ void library::borrow(const string&name,user&u){
          cout << "借阅失败：找不到资源《" << name << "》" << endl;
          return;
     }
-    u.borrowbook(*r);
+    u.borrowbook(*r);  // 业务交给 user，*r 传对象引用
 }
+
 void library::returnRes(const string&name,user&u){
     resource*r=find(name);
     if(r==nullptr){
@@ -60,15 +61,15 @@ void library::returnRes(const string&name,user&u){
 void library::remove(const string &name){
     for(int i=0;i<(int)resources.size();i++){
         if(resources[i]->Getname()==name){
-            delete resources[i];
-            resources.erase(resources.begin()+i);
+            delete resources[i]; // 先释放内存
+            resources.erase(resources.begin()+i);   // 再从容器移除
             cout << "已删除资源《" << name << "》" << endl;
             return;
         }
     }
     cout << "删除失败：找不到资源《" << name << "》" << endl;
 }
-void library::savetoFile(const string&filename){
+void library::savetoFile(const string&filename){ // 多态写文件
     ofstream out(filename);
     if (!out){
         cout << "文件打开失败！" << endl;
@@ -123,7 +124,7 @@ cout << "已保存到文件：" << filename << endl;
                   getline(ss,bwr,',');
                   eresource*p=new eresource(name,pub,price,url,format);
                  p->restorestate(stoi(availStr)!=0,bwr);
-                 resources.push_back(p);
+                 resources.push_back(p);   //多态保留，读取resources*调用show()时转到book::show()
     }
 }
     catch(...){
@@ -141,14 +142,14 @@ void library::showByname(const string&name){
     }
     r->show();
 }
-void library::showBytype(int type){
+void library::showBytype(int type){    // 按类型筛选
     for(int i=0;i<(int)resources.size();i++){
-        resource*r=resources[i];
-        bool match=false;
-        if(type==1&&dynamic_cast<book*>(r)) match=true;
+        resource*r=resources[i]; // 拿第i个资源的"基类指针"
+        bool match=false;// 先假设"不匹配"
+        if(type==1&&dynamic_cast<book*>(r)) match=true; // 要图书 且 它真的是图书?
             else if(type==2&&dynamic_cast<magazine*>(r)) match=true;
                  else if(type==3&&dynamic_cast<eresource*>(r)) match=true;
-     if(match)r->show();
+     if(match)r->show();// 匹配才显示(多态)
     }
 }
 void library::saveUsers(const string& filename){
@@ -177,7 +178,7 @@ void library::saveUsers(const string& filename){
     out.close();
     cout << "用户已保存到文件：" << filename << endl;
 }
-
+//多态对象loadUsers 的“多态重建”
 void library::loadUsers(const string&filename){
     ifstream in(filename);
     if(!in){cout << "文件打开失败！" << endl; return;}
@@ -188,14 +189,14 @@ void library::loadUsers(const string&filename){
 
        stringstream ss(line);
         string type,name,id,dept,maxStr,cntStr;
-        getline(ss,type,',');
+        getline(ss,type,',');   // 先读类型标识
           getline(ss,name,',');
             getline(ss,id,',');
               getline(ss,dept,',');
                 getline(ss,maxStr,',');
                 int maxbook=stoi(maxStr);
                 user*u=nullptr;
-         if (type == "学生")      u = new student(name, id, dept, maxbook);
+         if (type == "学生")      u = new student(name, id, dept, maxbook); // 按类型 new 出对应子类
             else if (type == "教师") u = new teacher(name, id, dept, maxbook);
                 else if(type=="管理员") u=new admin(name,id,dept,maxbook);
         if (u != nullptr) {
@@ -219,12 +220,12 @@ void library::loadUsers(const string&filename){
     }
     catch(...){
         cout<<"跳过格式错误的一行："<<line<<endl;
-    }
+    }// 整个读取包在 try{...}catch(...){ 跳过坏行 } 里
 }
     in.close();
     cout << "已从文件读取用户" << endl;
 }
-user* library::login(const string&id){
+user* library::login(const string&id){  // 多态登录
     for(int i=0;i<(int)users.size();i++){
         if(users[i]->GetuserId()==id) return users[i];
     }

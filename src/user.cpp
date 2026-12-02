@@ -19,38 +19,38 @@ if(borrowcount>=maxbook){
    cout<<"借阅失败：借阅数量达到上限"<<endl;
    return false;
 }
-if(!r.borrow()){
+if(!r.borrow()){    // 资源层多态借出（书/杂志改状态，电子资源恒真）
         cout<<"借阅失败：该资源已被借出"<<endl;
         return false;
     }
     borrowcount++;
     borrowRecord rec;
-    rec.name=r.Getname();
-    rec.borrowtime=time(nullptr);
-    rec.borrowDays=r.getborrowdays();
-    borrowedBooks.push_back(rec);
-    r.setborrower(name);
+    rec.name=r.Getname();   // 记资源名
+    rec.borrowtime=time(nullptr);  // 记当前时刻
+    rec.borrowDays=r.getborrowdays(); // 记可借天数（多态）
+    borrowedBooks.push_back(rec);   // 压入 vector
+    r.setborrower(name);   // 资源记住借阅人
     cout << name << "成功借阅《" << r.Getname() << "》" << endl;
     return true;
 }
 bool user::returnbook(resource&r){
-    if(r.Getavailable()){
+    if(r.Getavailable()){  // 本来就没借出
         cout << "归还失败：该资源并未借出" << endl;
         return false;
     }
-    r.returnItem();
-    borrowcount--;
+    r.returnItem();    // 多态恢复在馆
+    borrowcount--;     // ③ 已借数 -1 
     for(int i=0;i<(int)borrowedBooks.size();i++){
         if(borrowedBooks[i].name==r.Getname()){
-            time_t now=time(nullptr);
+            time_t now=time(nullptr);//时间清零
             int days=(int)((now-borrowedBooks[i].borrowtime)/86400);
-            double fine=r.calfine(days);
+            double fine=r.calfine(days);    // 多态算罚款
             r.setborrower("");
             if(fine>0)
              cout << "逾期！已借 " << days << " 天，罚款 " << fine << " 元" << endl;
              else
               cout << "已借 " << days << " 天，未逾期" << endl;
-            borrowedBooks.erase(borrowedBooks.begin()+i);
+            borrowedBooks.erase(borrowedBooks.begin()+i); // 删除记录
             break;
         }
     }
@@ -64,6 +64,7 @@ string user::Getname(){return name;}
 string user::Getdepartment(){return department;}
 int user::Getmaxbook(){return maxbook;}
 int user::Getborrowcount(){return borrowcount;}
+//假设已经借阅n天，可增加调用体现该功能（menu）
 void user::simulateborrowdays(const string& rname, int daysAgo) {
     for (int i = 0; i < (int)borrowedBooks.size(); i++) {
         if (borrowedBooks[i].name == rname) {
@@ -96,6 +97,7 @@ vector<borrowRecord>user::Getrecord(){
 }
 void user::restoreborrow(const vector<borrowRecord>&recs){
     borrowedBooks=recs;
-   borrowcount=(int)recs.size();
+   borrowcount=(int)recs.size();   // 已借数 = 记录条数
 }
+
 
